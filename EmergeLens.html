@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmergeLens</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <p id="css-check" style="margin:0 0 12px;padding:10px 12px;border:2px solid #e34948;border-radius:8px;background:#fff3f3;font:14px/1.5 system-ui,sans-serif;max-width:70ch"><b>style.css was not found next to EmergeLens.html.</b> Extract the whole ZIP to a folder first, then open the extracted EmergeLens.html.</p>
+  <header class="masthead">
+    <h1>EmergeLens<small>Pythia training dynamics</small></h1>
+    <p>When does a capability appear, at which scale, and what else grows with it? 15 Pythia models (70M–12B, original and deduplicated Pile) evaluated at 27 training checkpoints on 8 benchmarks, 57 MMLU subjects and CrowS-Pairs bias.</p>
+  </header>
+
+  <section class="controls" aria-label="Global controls">
+    <div class="ctl">
+      <span class="lbl">Prompting</span>
+      <div class="seg" id="seg-shot" role="group" aria-label="Shots">
+        <button type="button" data-v="0">zero-shot (27 ckpts)</button>
+        <button type="button" data-v="5">five-shot (15 ckpts)</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="lbl">Training data</span>
+      <div class="seg" id="seg-dedup" role="group" aria-label="Deduplication">
+        <button type="button" data-v="deduped">deduped</button>
+        <button type="button" data-v="original">original</button>
+        <button type="button" data-v="overlay">overlay both</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="rng-delta">Emergence threshold δ <span class="val" id="delta-val">0.10</span></label>
+      <input type="range" id="rng-delta" min="0.02" max="0.30" step="0.01" value="0.10">
+    </div>
+    <div class="ctl">
+      <span class="lbl">Step axis</span>
+      <div class="seg" id="seg-xscale" role="group" aria-label="Step axis scale">
+        <button type="button" data-v="log">symlog</button>
+        <button type="button" data-v="linear">linear</button>
+      </div>
+    </div>
+    <div class="ctl legend-size" id="legend-size" aria-label="Model sizes (hover to highlight, click to select)"><span class="lbl">Model size</span></div>
+  </section>
+
+  <section class="views">
+    <article class="view wide" id="v1">
+      <header>
+        <h2><span class="tag">V1 · Overview</span>Emergence map — every task × size trajectory at once</h2>
+        <div class="sub">
+          <span class="lbl">Sort rows by</span>
+          <div class="seg" id="seg-sort" role="group" aria-label="Row order">
+            <button type="button" data-v="emergence">emergence scale</button>
+            <button type="button" data-v="drop">late drop</button>
+            <button type="button" data-v="final">final (12b)</button>
+            <button type="button" data-v="default">benchmark</button>
+          </div>
+        </div>
+      </header>
+      <p class="hint">Each cell is the full training curve of one (task, size) pair on a shared per-row scale: <span class="lg lg-line">line</span> accuracy over training · <span class="lg lg-em">●</span> emergence step (first sustained value − chance ≥ δ) · <span class="lg lg-drop">red tail ▼</span> late drop ≥ 0.03 and ≥ 2.5 s.e. · <span class="lg lg-never">hatched</span> never reaches δ · tint = final value − chance. Click a cell to open it below; the strip of notable cells suggests where to look.</p>
+      <div class="notable" id="notable" aria-label="Notable cells"></div>
+      <div class="plot"></div>
+    </article>
+    <article class="view" id="v2">
+      <header><h2><span class="tag">V2 · Detail</span>Training curves</h2></header>
+      <p class="hint"></p>
+      <div class="plot"></div>
+    </article>
+    <article class="view" id="v3">
+      <header><h2><span class="tag">V3 · Detail</span>Scale slice</h2></header>
+      <p class="hint"></p>
+      <div class="plot"></div>
+    </article>
+    <article class="view" id="v4">
+      <header>
+        <h2><span class="tag">V4 · Detail</span>Capability–bias path</h2>
+        <div class="sub"><div class="seg" id="seg-lang" role="group" aria-label="Bias language">
+          <button type="button" data-v="crows_pairs_english">English</button>
+          <button type="button" data-v="crows_pairs_french">French</button>
+        </div></div>
+      </header>
+      <p class="hint"></p>
+      <div class="plot"></div>
+    </article>
+  </section>
+
+  <details class="table">
+    <summary>Data table for the selected task — <span id="table-title"></span></summary>
+    <div class="table-scroll"><table class="data" id="data-table"></table></div>
+  </details>
+
+  <footer class="note">
+    Data: Biderman et al., <em>Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling</em> (ICML 2023), evaluation results from the EleutherAI/pythia repository (LM Evaluation Harness; Apache-2.0), normalized to 9,000 rows. MMLU subjects are averaged into four categories; CrowS-Pairs is zero-shot only and its "emergence" means stereotype preference − 0.5 ≥ δ. The 1B model has no original-Pile run in the released results. Chance levels: LAMBADA 0, PIQA/WinoGrande/WSC 0.5, others 0.25.
+  </footer>
+</div>
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
